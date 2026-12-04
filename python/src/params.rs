@@ -113,6 +113,8 @@ pub(crate) struct NnArgs {
     pub k_means: String,
     /// PiPNN: maximum out-degree, `None` for the ann-search-rs default.
     pub pipnn_r: Option<usize>,
+    /// PiPNN: beam width of the self-query.
+    pub pipnn_ef_search: usize,
 }
 
 impl NnArgs {
@@ -136,6 +138,7 @@ impl NnArgs {
             n_probes: self.n_probes,
             k_means: self.k_means.clone(),
             pipnn: pipnn_params(self.pipnn_r),
+            pipnn_ef_search: self.pipnn_ef_search,
         }
     }
 }

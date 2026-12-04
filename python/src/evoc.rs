@@ -108,6 +108,7 @@ macro_rules! evoc_arm {
     n_probes,
     k_means,
     pipnn_r,
+    pipnn_ef_search,
     seed = 42,
     verbose = 0,
 ))]
@@ -141,6 +142,7 @@ pub(crate) fn run_evoc<'py>(
     n_probes: Option<usize>,
     k_means: String,
     pipnn_r: Option<usize>,
+    pipnn_ef_search: usize,
     seed: usize,
     verbose: usize,
 ) -> PyResult<Bound<'py, PyAny>> {
@@ -171,6 +173,7 @@ pub(crate) fn run_evoc<'py>(
         n_probes,
         k_means,
         pipnn_r,
+        pipnn_ef_search,
     };
 
     if let Ok(a) = x.extract::<PyReadonlyArray2<'_, f32>>() {

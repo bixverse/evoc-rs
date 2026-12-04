@@ -52,7 +52,8 @@ alongside the clustering parameters. Only the ones matching your
 | `ivf`, `ivf_mlx` | `n_list`, `n_probes`, `k_means` |
 | `kmknn` | `n_list`, `k_means` |
 | `nndescent_mlx` | `delta`, `nnd_n_trees` |
-| `pipnn`, `pipnn_mlx` | `pipnn_r`; `pipnn` also reads `ef_search` as its beam width |
+| `pipnn` | `pipnn_r`, `pipnn_ef_search` |
+| `pipnn_mlx` | `pipnn_r` |
 
 ### NN-Descent builds the graph, nothing else
 
@@ -60,7 +61,8 @@ NN-Descent's whole job is to build a kNN graph, and a kNN graph is exactly what
 EVoC wants. So the `nndescent` backends build the graph with `n_neighbours` per
 point and hand it straight back. No index, no beam search, no query knobs.
 
-`pipnn_r` is the maximum out-degree of the PiPNN graph, 32 when `None`. The rest
+`pipnn_r` is the maximum out-degree of the PiPNN graph, 32 when `None`.
+`pipnn_ef_search` is the beam width of the self-query, 64 by default. The rest
 of the PiPNN build stays at the ann-search-rs defaults.
 
 `None` on any optional knob means the crate picks. `n_list` defaults to

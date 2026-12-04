@@ -111,8 +111,8 @@ that sits on a huge offset first. Want the search itself in `f64`? Use
 
 `"pipnn"` is PiPNN (Rubel et al., 2026): a graph built from one GEMM per
 overlapping leaf plus pruning, no beam search during the build, then one beam
-self-query per point. `ef_search` sets that beam, `pipnn: Option<PipnnParams>`
-the build (`None` keeps the ann-search-rs defaults). No Manhattan.
+self-query per point. `pipnn_ef_search` sets that beam (default 64),
+`pipnn: Option<PipnnParams>` the build (`None` keeps the ann-search-rs defaults). No Manhattan.
 
 ### GPU-accelerated kNN (requires `gpu` feature)
 

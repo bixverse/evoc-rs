@@ -9,7 +9,7 @@ changelog at [`python/CHANGELOG.md`](python/CHANGELOG.md).
 
 - Take in `ann-search-rs` 0.14.0. `nndescent` and `nndescent_mlx` can give
   different results at the same seed.
-- `NearestNeighbourParamsEvoc::new` takes `pipnn` last.
+- `NearestNeighbourParamsEvoc::new` takes `pipnn` and `pipnn_ef_search` last.
   `NearestNeighbourParamsGpuEvoc::new` takes `pipnn` and `beam_width` last.
 
 **Features**
@@ -18,8 +18,8 @@ changelog at [`python/CHANGELOG.md`](python/CHANGELOG.md).
   `"pipnn_gpu"` (`gpu`). The graph is built on the CPU, the beam search runs
   where the name says.
 - `pipnn: Option<PipnnParams>` on both parameter structs sets the build,
-  `PipnnParams` is in the prelude. `ef_search` is the CPU beam width,
-  `beam_width` the device one.
+  `PipnnParams` is in the prelude. `pipnn_ef_search` (default 64) is the CPU
+  beam width, `beam_width` the device one.
 
 ## 0.8.0
 

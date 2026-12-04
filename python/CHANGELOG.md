@@ -18,7 +18,7 @@ Requires `evoc-rs` 0.9.0.
   `"pipnn_gpu"` on `EVoCGpu`.
 - `EVoC(pipnn_r=...)` and `EVoCGpu(pipnn_r=...)` set the maximum degree of the
   PiPNN graph, `EVoCGpu(beam_width=...)` the width of the device beam search.
-  `ef_search` is the beam width of `pipnn`.
+  `EVoC(pipnn_ef_search=...)` (default 64) is the beam width of `pipnn`.
 
 ## 0.5.0
 

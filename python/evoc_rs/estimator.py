@@ -68,8 +68,7 @@ class EVoC(BaseEstimator):
         search_budget: Annoy candidates per query. None uses the crate default.
         m: HNSW connections per layer.
         ef_construction: HNSW construction budget.
-        ef_search: HNSW search budget, and the beam width of the pipnn
-            self-query.
+        ef_search: HNSW search budget.
         delta: NN-Descent convergence threshold.
         nnd_n_trees: Trees seeding the NN-Descent graph, for nndescent and
             nndescent_mlx. None uses `5 + sqrt(n) / 20`, capped at 64.
@@ -80,6 +79,7 @@ class EVoC(BaseEstimator):
             emeans or lloyd.
         pipnn_r: Maximum out-degree of the PiPNN graph, for pipnn and
             pipnn_mlx. None uses 32.
+        pipnn_ef_search: Beam width of the pipnn self-query, the recall knob.
         seed: Random seed.
         verbose: 0 silent, 1 normal, 2 detailed.
 
@@ -139,6 +139,7 @@ class EVoC(BaseEstimator):
         n_probes: int | None = None,
         k_means: str = "emeans",
         pipnn_r: int | None = None,
+        pipnn_ef_search: int = 64,
         seed: int = 42,
         verbose: int = 0,
     ) -> None:
@@ -167,6 +168,7 @@ class EVoC(BaseEstimator):
         self.n_probes = n_probes
         self.k_means = k_means
         self.pipnn_r = pipnn_r
+        self.pipnn_ef_search = pipnn_ef_search
         self.seed = seed
         self.verbose = verbose
 
@@ -218,6 +220,7 @@ class EVoC(BaseEstimator):
             n_probes=self.n_probes,
             k_means=self.k_means,
             pipnn_r=self.pipnn_r,
+            pipnn_ef_search=self.pipnn_ef_search,
             seed=self.seed,
             verbose=self.verbose,
         )
