@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   test:
-    uses: GregorLueg/personal-actions/.github/workflows/rust-test.yml@v1
+    uses: bixverse/actions/.github/workflows/rust-test.yml@v1
     with:
       cpu-args: '--release --no-default-features'
       # The default lane has no ndarray, so the input conversions behind that

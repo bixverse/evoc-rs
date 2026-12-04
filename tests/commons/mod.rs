@@ -131,3 +131,25 @@ pub fn cluster_accuracy(predicted: &[i64], ground_truth: &[usize]) -> f64 {
 
     correct as f64 / n as f64
 }
+
+/// Fraction of true neighbours an approximate kNN graph recovers.
+///
+/// ### Params
+///
+/// * `approx` - Per-point neighbour indices from the backend under test.
+/// * `truth` - Per-point neighbour indices from an exhaustive search.
+///
+/// ### Returns
+///
+/// Hits over the number of true neighbours, in `[0, 1]`.
+#[allow(dead_code)] // not every test binary checks recall
+pub fn knn_recall(approx: &[Vec<usize>], truth: &[Vec<usize>]) -> f64 {
+    let hits: usize = approx
+        .iter()
+        .zip(truth)
+        .map(|(a, t)| a.iter().filter(|j| t.contains(j)).count())
+        .sum();
+    let total: usize = truth.iter().map(Vec::len).sum();
+
+    hits as f64 / total as f64
+}

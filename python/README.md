@@ -1,19 +1,19 @@
 [![PyPI](https://img.shields.io/pypi/v/evoc-rs.svg)](https://pypi.org/project/evoc-rs/)
-[![Docs](https://img.shields.io/badge/docs-latest-blue.svg)](https://gregorlueg.github.io/evoc-rs/)
-[![CI](https://github.com/GregorLueg/evoc-rs/actions/workflows/python-test.yml/badge.svg)](https://github.com/GregorLueg/evoc-rs/actions/workflows/python-test.yml)
+[![Docs](https://img.shields.io/badge/docs-latest-blue.svg)](https://bixverse.github.io/evoc-rs/)
+[![CI](https://github.com/bixverse/evoc-rs/actions/workflows/python-test.yml/badge.svg)](https://github.com/bixverse/evoc-rs/actions/workflows/python-test.yml)
 
 # evoc-rs
 
-Python bindings for [`evoc-rs`](https://github.com/GregorLueg/evoc-rs): EVoC
+Python bindings for [`evoc-rs`](https://github.com/bixverse/evoc-rs): EVoC
 clustering for high-dimensional embeddings. The Rust crate does the work. This
 is a thin scikit-learn shaped layer over it.
 
-**Documentation: <https://gregorlueg.github.io/evoc-rs/>**
+**Documentation: <https://bixverse.github.io/evoc-rs/>**
 
 This package versions separately from the Rust crate. Changes here are in
-[`python/CHANGELOG.md`](https://github.com/GregorLueg/evoc-rs/blob/main/python/CHANGELOG.md);
+[`python/CHANGELOG.md`](https://github.com/bixverse/evoc-rs/blob/main/python/CHANGELOG.md);
 the crate's are in
-[`CHANGELOG.md`](https://github.com/GregorLueg/evoc-rs/blob/main/CHANGELOG.md).
+[`CHANGELOG.md`](https://github.com/bixverse/evoc-rs/blob/main/CHANGELOG.md).
 
 ## Install
 
@@ -66,7 +66,7 @@ model = evoc_rs.EVoC(approx_n_clusters=8).fit(X)
 
 Six stages, all in Rust:
 
-1. Approximate kNN graph, via [`ann-search-rs`](https://github.com/GregorLueg/ann-search-rs).
+1. Approximate kNN graph, via [`ann-search-rs`](https://github.com/bixverse/ann-search-rs).
 2. Fuzzy simplicial set over that graph.
 3. Label-propagation initialisation.
 4. UMAP-like node embedding with a repulsion term tuned by `noise_level`.
@@ -80,8 +80,8 @@ and what makes the hierarchy meaningful.
 
 `ann_algorithm` picks the backend for stage 1. `nndescent` is the default and
 the right first choice for a self-kNN graph. `exhaustive` is exact, and worth it
-below roughly 10k points. `hnsw`, `annoy`, `ivf`, `kmknn` and `balltree` are all
-there if you have a reason.
+below roughly 10k points. `hnsw`, `annoy`, `ivf`, `kmknn`, `balltree` and
+`pipnn` are all there if you have a reason.
 
 Bring your own graph instead, if you already have one:
 
@@ -116,7 +116,7 @@ brew install mlx-c
 cd python && maturin develop --release --features mlx
 ```
 
-That adds `exhaustive_mlx`, `ivf_mlx` and `nndescent_mlx` as `ann_algorithm`
+That adds `exhaustive_mlx`, `ivf_mlx`, `nndescent_mlx` and `pipnn_mlx` as `ann_algorithm`
 options on the plain `EVoC`. The kNN stage runs on the Apple GPU through MLX in
 float32, everything after it stays on the CPU.
 

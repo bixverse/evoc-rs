@@ -1,8 +1,8 @@
 site_name: evoc-rs
 site_description: EVoC clustering for high-dimensional embeddings, in Rust.
-site_url: https://gregorlueg.github.io/evoc-rs/
-repo_url: https://github.com/GregorLueg/evoc-rs
-repo_name: GregorLueg/evoc-rs
+site_url: https://bixverse.github.io/evoc-rs/
+repo_url: https://github.com/bixverse/evoc-rs
+repo_name: bixverse/evoc-rs
 edit_uri: edit/main/python/docs/
 copyright: MIT and BSD-2-Clause licensed
 

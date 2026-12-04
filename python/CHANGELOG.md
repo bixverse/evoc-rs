@@ -3,6 +3,23 @@
 Changes to the `evoc-rs` Python package. The Rust crate it wraps, `evoc-rs`, has
 its own changelog at [`../CHANGELOG.md`](../CHANGELOG.md).
 
+## 0.6.0
+
+Requires `evoc-rs` 0.9.0.
+
+**Breaking changes**
+
+- `nndescent` and `nndescent_mlx` can give different results than 0.5.0 at the
+  same seed.
+
+**Features**
+
+- `ann_algorithm="pipnn"` on `EVoC`, `"pipnn_mlx"` in an `mlx` build and
+  `"pipnn_gpu"` on `EVoCGpu`.
+- `EVoC(pipnn_r=...)` and `EVoCGpu(pipnn_r=...)` set the maximum degree of the
+  PiPNN graph, `EVoCGpu(beam_width=...)` the width of the device beam search.
+  `EVoC(pipnn_ef_search=...)` (default 64) is the beam width of `pipnn`.
+
 ## 0.5.0
 
 Requires `evoc-rs` 0.8.0.

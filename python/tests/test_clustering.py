@@ -85,10 +85,29 @@ def test_reproducible_across_runs(blobs):
 
 
 @pytest.mark.parametrize(
-    "backend", ["nndescent", "hnsw", "annoy", "ivf", "kmknn", "balltree", "exhaustive"]
+    "backend",
+    ["nndescent", "hnsw", "annoy", "ivf", "kmknn", "balltree", "exhaustive", "pipnn"],
 )
 def test_every_cpu_backend_dispatches(blobs, backend):
     X, y = blobs
     model = evoc_rs.EVoC(n_neighbours=15, ann_algorithm=backend, seed=42).fit(X)
 
     assert model.labels_.shape == (len(y),)
+
+
+def test_pipnn_recovers_clusters_without_self(blobs):
+    X, y = blobs
+    model = evoc_rs.EVoC(
+        n_neighbours=15, ann_algorithm="pipnn", pipnn_r=16, seed=42
+    ).fit(X)
+
+    assert agreement(model.labels_, y) > 0.95
+    assert model.neighbour_graph_ is not None
+    _, knn_idx = model.neighbour_graph_
+    assert not (knn_idx == np.arange(X.shape[0])[:, None]).any()
+
+
+def test_pipnn_rejects_zero_degree(blobs):
+    X, _ = blobs
+    with pytest.raises(evoc_rs.EvocError, match="r"):
+        evoc_rs.EVoC(ann_algorithm="pipnn", pipnn_r=0).fit(X)

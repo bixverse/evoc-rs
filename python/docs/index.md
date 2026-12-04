@@ -1,7 +1,7 @@
 # evoc-rs
 
 EVoC clustering for high-dimensional embeddings. The
-[Rust crate](https://github.com/GregorLueg/evoc-rs) does the work; this is a
+[Rust crate](https://github.com/bixverse/evoc-rs) does the work; this is a
 thin scikit-learn shaped layer over it.
 
 ```bash
@@ -41,7 +41,7 @@ the layers either side can be the interesting ones. See
 [kNN backends](backends.md) covers the seven graph builders, when the default
 is wrong, and the experimental MLX ones for Apple Silicon. [GPU](gpu.md) covers
 `EVoCGpu` and when it pays off.
-[Changelog](https://github.com/GregorLueg/evoc-rs/blob/main/python/CHANGELOG.md)
+[Changelog](https://github.com/bixverse/evoc-rs/blob/main/python/CHANGELOG.md)
 covers what changed in this package. It versions separately from the Rust crate,
 which keeps its own.
 

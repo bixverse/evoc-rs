@@ -34,6 +34,8 @@ pub enum AnnSearch {
     BallTree,
     /// Exhaustive
     Exhaustive,
+    /// PiPNN
+    Pipnn,
     /// Exhaustive on MLX (Apple Silicon, `mlx` feature)
     #[cfg(mlx_available)]
     ExhaustiveMlx,
@@ -43,6 +45,10 @@ pub enum AnnSearch {
     /// NNDescent on MLX (Apple Silicon, `mlx` feature)
     #[cfg(mlx_available)]
     NNDescentMlx,
+    /// PiPNN on MLX (Apple Silicon, `mlx` feature): CPU build, beam search on
+    /// the device
+    #[cfg(mlx_available)]
+    PipnnMlx,
 }
 
 /// Parameters for the nearest neighbour search
@@ -79,6 +85,10 @@ pub struct NearestNeighbourParamsEvoc<T> {
     /// IVF / KmKNN: k-means algorithm training the centroids, `"emeans"`
     /// (default) or `"lloyd"`.
     pub k_means: String,
+    /// PiPNN: build parameters. `None` uses the ann-search-rs defaults.
+    pub pipnn: Option<PipnnParams>,
+    /// PiPNN: beam width of the self-query, the recall knob. Defaults to `64`.
+    pub pipnn_ef_search: usize,
 }
 
 impl<T> NearestNeighbourParamsEvoc<T> {
@@ -120,6 +130,11 @@ impl<T> NearestNeighbourParamsEvoc<T> {
     /// * `n_probes` - Number of lists/clusters to probe during querying
     /// * `k_means` - k-means algorithm for the centroids, `"emeans"` or
     ///   `"lloyd"`. Also used by KmKNN.
+    ///
+    /// **PiPNN**
+    ///
+    /// * `pipnn` - Build parameters. `None` for the ann-search-rs defaults.
+    /// * `pipnn_ef_search` - Beam width of the self-query.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         dist_metric: String,
@@ -139,6 +154,9 @@ impl<T> NearestNeighbourParamsEvoc<T> {
         n_list: Option<usize>,
         n_probes: Option<usize>,
         k_means: String,
+        // pipnn
+        pipnn: Option<PipnnParams>,
+        pipnn_ef_search: usize,
     ) -> Self {
         Self {
             dist_metric,
@@ -153,6 +171,8 @@ impl<T> NearestNeighbourParamsEvoc<T> {
             n_list,
             n_probes,
             k_means,
+            pipnn,
+            pipnn_ef_search,
         }
     }
 }
@@ -185,6 +205,9 @@ where
             n_list: None,
             n_probes: None,
             k_means: "emeans".to_string(),
+            // pipnn
+            pipnn: None,
+            pipnn_ef_search: 64,
         }
     }
 }
@@ -201,7 +224,7 @@ where
 /// ### Returns
 ///
 /// `(data, n_samples, n_features)` in `f32`.
-fn cast_matrix_to_fp32<T>(data: MatRef<T>) -> FlattenData<f32>
+pub(crate) fn cast_matrix_to_fp32<T>(data: MatRef<T>) -> FlattenData<f32>
 where
     T: AnnSearchFloat,
 {
@@ -229,7 +252,7 @@ where
 /// ### Returns
 ///
 /// The same rows with the distances in `T`.
-fn cast_knn<T>(knn: KnnOptionResult<f32>) -> KnnOptionResult<T>
+pub(crate) fn cast_knn<T>(knn: KnnOptionResult<f32>) -> KnnOptionResult<T>
 where
     T: AnnSearchFloat,
 {
@@ -270,8 +293,8 @@ where
 /// ### Params
 ///
 /// * `s` - String defining the ANN search to use. `"exhaustive_mlx"`,
-///   `"ivf_mlx"` and `"nndescent_mlx"` are only recognised when the MLX
-///   backend is compiled in.
+///   `"ivf_mlx"`, `"nndescent_mlx"` and `"pipnn_mlx"` are only recognised
+///   when the MLX backend is compiled in.
 ///
 /// ### Return
 ///
@@ -285,12 +308,15 @@ pub fn parse_ann_search(s: &str) -> Option<AnnSearch> {
         "ivf" => Some(AnnSearch::Ivf),
         "kmknn" => Some(AnnSearch::KmKnn),
         "nndescent" => Some(AnnSearch::NNDescent),
+        "pipnn" => Some(AnnSearch::Pipnn),
         #[cfg(mlx_available)]
         "exhaustive_mlx" => Some(AnnSearch::ExhaustiveMlx),
         #[cfg(mlx_available)]
         "ivf_mlx" => Some(AnnSearch::IvfMlx),
         #[cfg(mlx_available)]
         "nndescent_mlx" => Some(AnnSearch::NNDescentMlx),
+        #[cfg(mlx_available)]
+        "pipnn_mlx" => Some(AnnSearch::PipnnMlx),
         _ => None,
     }
 }
@@ -310,9 +336,9 @@ pub fn parse_ann_search(s: &str) -> Option<AnnSearch> {
 /// * `data` - The data with samples x features
 /// * `k` - Number of neighbours to return
 /// * `ann_type` - Which approximate nearest neighbour search to use. One of
-///   `"annoy"`, `"balltree"`, `"exhaustive"`, `"hnsw"`, `"ivf"`, `"kmknn"` or
-///   `"nndescent"`. With the MLX backend compiled in also `"exhaustive_mlx"`,
-///   `"ivf_mlx"` and `"nndescent_mlx"`.
+///   `"annoy"`, `"balltree"`, `"exhaustive"`, `"hnsw"`, `"ivf"`, `"kmknn"`,
+///   `"nndescent"` or `"pipnn"`. With the MLX backend compiled in also
+///   `"exhaustive_mlx"`, `"ivf_mlx"`, `"nndescent_mlx"` and `"pipnn_mlx"`.
 /// * `params_nn` - The parameters for the approximate nearest neighbour search.
 /// * `seed` - Seed for reproducibility.
 /// * `verbose` - If `0` -> silent or `1` for normal verbosity, `2` for detailed
@@ -410,6 +436,26 @@ where
             let (idx, dist) = knn_graph_to_rows(graph);
 
             finish_knn(cast_knn(Ok((idx, Some(dist)))), k)?
+        }
+        AnnSearch::Pipnn => {
+            let index = build_pipnn_index::<f32>(
+                cast_matrix_to_fp32(data),
+                params_nn.pipnn.clone(),
+                dist_metric,
+                seed,
+                verbosity,
+            )?;
+
+            finish_knn(
+                cast_knn(query_pipnn_self(
+                    &index,
+                    k + 1,
+                    Some(params_nn.pipnn_ef_search),
+                    true,
+                    verbosity,
+                )),
+                k,
+            )?
         }
         AnnSearch::BallTree => {
             let index = build_balltree_index::<f32>(
@@ -528,6 +574,27 @@ where
             )?;
 
             finish_knn(cast_knn(Ok(graph.extract_knn(None, false, true))), k)?
+        }
+        #[cfg(mlx_available)]
+        AnnSearch::PipnnMlx => {
+            let index = build_pipnn_index_mlx(
+                cast_matrix_to_fp32(data),
+                params_nn.pipnn.clone(),
+                dist_metric,
+                seed,
+                verbosity,
+            )?;
+
+            finish_knn(
+                cast_knn(query_pipnn_index_mlx_self(
+                    &index,
+                    k + 1,
+                    None,
+                    true,
+                    verbosity,
+                )),
+                k,
+            )?
         }
     };
 

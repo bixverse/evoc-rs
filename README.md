@@ -1,4 +1,4 @@
-[![CI](https://github.com/GregorLueg/evoc-rs/actions/workflows/test.yml/badge.svg)](https://github.com/GregorLueg/evoc-rs/actions/workflows/test.yml)
+[![CI](https://github.com/bixverse/evoc-rs/actions/workflows/test.yml/badge.svg)](https://github.com/bixverse/evoc-rs/actions/workflows/test.yml)
 [![Crates.io](https://img.shields.io/crates/v/evoc-rs.svg)](https://crates.io/crates/evoc-rs)
 [![docs.rs](https://img.shields.io/docsrs/evoc-rs)](https://docs.rs/evoc-rs)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -109,6 +109,11 @@ below `f32` resolution is gone before the search sees it, so centre Euclidean da
 that sits on a huge offset first. Want the search itself in `f64`? Use
 `"exhaustive"`.
 
+`"pipnn"` is PiPNN (Rubel et al., 2026): a graph built from one GEMM per
+overlapping leaf plus pruning, no beam search during the build, then one beam
+self-query per point. `pipnn_ef_search` sets that beam (default 64),
+`pipnn: Option<PipnnParams>` the build (`None` keeps the ann-search-rs defaults). No Manhattan.
+
 ### GPU-accelerated kNN (requires `gpu` feature)
 
 On wide data, the nearest neighbour search is the bottleneck.
@@ -127,7 +132,7 @@ let nn_params = NearestNeighbourParamsGpuEvoc::<f32>::default();
 
 let result = evoc_gpu::<f32>(
     data.as_ref(),
-    "ivf_gpu".to_string(),   // "exhaustive_gpu", "ivf_gpu", or "nndescent_gpu"
+    "ivf_gpu".to_string(),   // "exhaustive_gpu", "ivf_gpu", "nndescent_gpu" or "pipnn_gpu"
     None,
     &params,
     &nn_params,
@@ -138,6 +143,10 @@ let result = evoc_gpu::<f32>(
 
 let labels = result.best_labels();
 ```
+
+`"pipnn_gpu"` builds the PiPNN graph on the CPU and runs the beam search on the
+device. `pipnn` on `NearestNeighbourParamsGpuEvoc` takes the build parameters,
+`beam_width` the width of the device beam (`None` picks it from `k`).
 
 A note on precision: GPU computation runs in `f32`. WGSL (the wgpu shader
 language) has no `f64`, and `f64` throughput on consumer GPUs is
@@ -150,8 +159,8 @@ pass `CudaDevice::default().into()` (from `cubecl::cuda`) instead.
 
 ### MLX kNN on Apple Silicon (requires `mlx` feature)
 
-On a Mac, the `mlx` feature adds three more backends to the plain `evoc` call:
-`"exhaustive_mlx"`, `"ivf_mlx"` and `"nndescent_mlx"`. They run the kNN search
+On a Mac, the `mlx` feature adds four more backends to the plain `evoc` call:
+`"exhaustive_mlx"`, `"ivf_mlx"`, `"nndescent_mlx"` and `"pipnn_mlx"`. They run the kNN search
 on the Apple GPU through mlx-c; everything after it stays on the CPU, same as
 the `gpu` path. No device to pass, no separate entry point.
 
@@ -177,7 +186,8 @@ let result = evoc(
 
 The search runs in `f32` whatever `T` is, `"exhaustive_mlx"` included.
 `NearestNeighbourParamsEvoc` carries over: `n_list`, `n_probes` and `k_means`
-drive `ivf_mlx`, `delta` and `nnd_n_trees` drive `nndescent_mlx`. Still experimental;
+drive `ivf_mlx`, `delta` and `nnd_n_trees` drive `nndescent_mlx`, `pipnn`
+drives the `pipnn_mlx` build. Still experimental;
 benchmarks against the wgpu path are outstanding.
 
 ## Credits
@@ -195,3 +205,14 @@ Portions of this work are derived from the
 [EVoC](https://github.com/TutteInstitute/evoc) project by the Tutte Institute
 for Mathematics and Computing, licensed under the BSD 2-Clause Licence; see
 [LICENSE-THIRD-PARTY](LICENSE-THIRD-PARTY) for details.
+
+---
+
+<p align="center">
+  <a href="https://github.com/bixverse">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-dark.png">
+      <img alt="Part of bixverse" src="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-light.png" width="240">
+    </picture>
+  </a>
+</p>

@@ -93,7 +93,7 @@ fn gpu_integration_02_clusters_ivf() {
     assert!(acc > 0.95, "IVF accuracy {:.3} too low", acc);
 }
 
-/// Dispatch check: all three GPU backends should run without panicking.
+/// Dispatch check: every GPU backend should run without panicking.
 #[test]
 fn gpu_integration_03_all_backends_dispatch() {
     let (data, _) = make_blobs(100, 3, 8, 20.0, 5.0, 42);
@@ -102,7 +102,7 @@ fn gpu_integration_03_all_backends_dispatch() {
     let params = EvocParams::<f32>::default();
     let nn_params = NearestNeighbourParamsGpuEvoc::<f32>::default();
 
-    for ann_type in ["exhaustive_gpu", "ivf_gpu", "nndescent_gpu"] {
+    for ann_type in ["exhaustive_gpu", "ivf_gpu", "nndescent_gpu", "pipnn_gpu"] {
         let device = WgpuDevice::default();
         let result = evoc_gpu::<f32>(
             mat.as_ref(),
@@ -296,4 +296,58 @@ fn gpu_integration_07_knn_no_self() {
         self_loops,
         result.nn_indices.len()
     );
+}
+
+/// PiPNN on the GPU against the exhaustive GPU search, at the default beam and
+/// a wide one: exactly `k` neighbours, never self, and a wider beam buys
+/// recall. Floors sit below what this fixture gives (0.88 default, 0.93 at 64);
+/// its inter-cluster bridges make it harder than plain blobs.
+#[test]
+fn gpu_integration_08_pipnn_recall() {
+    let (n, dim, nc, seed) = ACC_FIXTURE;
+    let (mat, _) = generate_clustered_data::<f32>(n, dim, nc, seed);
+    let k = 15;
+
+    let (idx_ex, _) = run_ann_search_gpu::<f32>(
+        mat.as_ref(),
+        k,
+        "exhaustive_gpu".to_string(),
+        &NearestNeighbourParamsGpuEvoc::<f32>::default(),
+        WgpuDevice::default().into(),
+        42,
+        0,
+    )
+    .unwrap();
+
+    let mut recalls = Vec::new();
+    for beam_width in [None, Some(64)] {
+        let nn_params = NearestNeighbourParamsGpuEvoc::<f32> {
+            beam_width,
+            ..NearestNeighbourParamsGpuEvoc::default()
+        };
+        let (idx, dist) = run_ann_search_gpu::<f32>(
+            mat.as_ref(),
+            k,
+            "pipnn_gpu".to_string(),
+            &nn_params,
+            WgpuDevice::default().into(),
+            42,
+            0,
+        )
+        .unwrap();
+
+        for i in 0..n {
+            assert_eq!(idx[i].len(), k, "row {i} has {}", idx[i].len());
+            assert_eq!(dist[i].len(), k);
+            assert!(!idx[i].contains(&i), "row {i} contains self");
+        }
+
+        let recall = knn_recall(&idx, &idx_ex);
+        println!("PiPNN-GPU recall (beam {beam_width:?}): {recall:.4}");
+        recalls.push(recall);
+    }
+
+    assert!(recalls[0] > 0.85, "default beam: recall {:.4}", recalls[0]);
+    assert!(recalls[1] > 0.9, "beam 64: recall {:.4}", recalls[1]);
+    assert!(recalls[1] >= recalls[0], "wider beam lost recall");
 }

@@ -29,11 +29,17 @@ _MLX: bool = _evoc_rs.mlx_available()
 #: CPU ANN backends `run_ann_search` dispatches on. The `*_mlx` ones run on the
 #: Apple GPU through MLX and only exist in an `mlx` build.
 CPU_BACKENDS: frozenset[str] = frozenset(
-    {"nndescent", "hnsw", "annoy", "ivf", "kmknn", "balltree", "exhaustive"}
-) | (frozenset({"exhaustive_mlx", "ivf_mlx", "nndescent_mlx"}) if _MLX else frozenset())
+    {"nndescent", "hnsw", "annoy", "ivf", "kmknn", "balltree", "exhaustive", "pipnn"}
+) | (
+    frozenset({"exhaustive_mlx", "ivf_mlx", "nndescent_mlx", "pipnn_mlx"})
+    if _MLX
+    else frozenset()
+)
 
 #: GPU ANN backends `run_ann_search_gpu` dispatches on.
-GPU_BACKENDS: frozenset[str] = frozenset({"exhaustive_gpu", "ivf_gpu", "nndescent_gpu"})
+GPU_BACKENDS: frozenset[str] = frozenset(
+    {"exhaustive_gpu", "ivf_gpu", "nndescent_gpu", "pipnn_gpu"}
+)
 
 
 @beartype
