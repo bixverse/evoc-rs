@@ -10,7 +10,7 @@
       
       
       
-        <link rel="canonical" href="https://gregorlueg.github.io/evoc-rs/backends/">
+        <link rel="canonical" href="https://bixverse.github.io/evoc-rs/backends/">
       
       
         <link rel="prev" href="../hierarchy/">
@@ -192,13 +192,13 @@
     
     
       <div class="md-header__source">
-        <a href="https://github.com/GregorLueg/evoc-rs" title="Go to repository" class="md-source" data-md-component="source">
+        <a href="https://github.com/bixverse/evoc-rs" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    GregorLueg/evoc-rs
+    bixverse/evoc-rs
   </div>
 </a>
       </div>
@@ -366,13 +366,13 @@
   </label>
   
     <div class="md-nav__source">
-      <a href="https://github.com/GregorLueg/evoc-rs" title="Go to repository" class="md-source" data-md-component="source">
+      <a href="https://github.com/bixverse/evoc-rs" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
   </div>
   <div class="md-source__repository">
-    GregorLueg/evoc-rs
+    bixverse/evoc-rs
   </div>
 </a>
     </div>
@@ -861,7 +861,7 @@
 
 
   
-    <a href="https://github.com/GregorLueg/evoc-rs/edit/main/python/docs/backends.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+    <a href="https://github.com/bixverse/evoc-rs/edit/main/python/docs/backends.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
     </a>
@@ -908,11 +908,15 @@ expensive stage. <code>ann_algorithm</code> picks how.</p>
 <td><code>balltree</code></td>
 <td>Metric tree of nested hyperspheres.</td>
 </tr>
+<tr>
+<td><code>pipnn</code></td>
+<td>Graph built from one GEMM per overlapping leaf plus pruning, then a beam self-query.</td>
+</tr>
 </tbody>
 </table>
-<p>All seven come from <a href="https://github.com/GregorLueg/ann-search-rs"><code>ann-search-rs</code></a>,
+<p>All eight come from <a href="https://github.com/bixverse/ann-search-rs"><code>ann-search-rs</code></a>,
 where they are documented properly and benchmarked. An <code>mlx</code> build on Apple
-Silicon adds three more, see <a href="#mlx-on-apple-silicon">MLX on Apple Silicon</a>.</p>
+Silicon adds four more, see <a href="#mlx-on-apple-silicon">MLX on Apple Silicon</a>.</p>
 <p>Every backend bar <code>exhaustive</code> searches in float32 whatever you pass in, and the
 distances come back at your dtype. On float64 input that takes 8 to 41% off a
 200k run. The catch: structure below float32 resolution is gone before the search
@@ -967,19 +971,30 @@ alongside the clustering parameters. Only the ones matching your
 <td><code>nndescent_mlx</code></td>
 <td><code>delta</code>, <code>nnd_n_trees</code></td>
 </tr>
+<tr>
+<td><code>pipnn</code></td>
+<td><code>pipnn_r</code>, <code>pipnn_ef_search</code></td>
+</tr>
+<tr>
+<td><code>pipnn_mlx</code></td>
+<td><code>pipnn_r</code></td>
+</tr>
 </tbody>
 </table>
 <h3 id="nn-descent-builds-the-graph-nothing-else">NN-Descent builds the graph, nothing else<a class="headerlink" href="#nn-descent-builds-the-graph-nothing-else" title="Permanent link">&para;</a></h3>
 <p>NN-Descent's whole job is to build a kNN graph, and a kNN graph is exactly what
 EVoC wants. So the <code>nndescent</code> backends build the graph with <code>n_neighbours</code> per
 point and hand it straight back. No index, no beam search, no query knobs.</p>
+<p><code>pipnn_r</code> is the maximum out-degree of the PiPNN graph, 32 when <code>None</code>.
+<code>pipnn_ef_search</code> is the beam width of the self-query, 64 by default. The rest
+of the PiPNN build stays at the ann-search-rs defaults.</p>
 <p><code>None</code> on any optional knob means the crate picks. <code>n_list</code> defaults to
 <code>sqrt(n)</code>, <code>n_probes</code> to <code>sqrt(n_list)</code> and <code>nnd_n_trees</code> to <code>5 + sqrt(n) / 20</code>,
 capped at 64. <code>k_means</code> picks the k-means behind the centroids, <code>"emeans"</code>
 (default) or <code>"lloyd"</code>.</p>
 <h2 id="mlx-on-apple-silicon">MLX on Apple Silicon<a class="headerlink" href="#mlx-on-apple-silicon" title="Permanent link">&para;</a></h2>
 <p>Experimental. A wheel built with the <code>mlx</code> feature on a Mac with mlx-c
-installed takes three more <code>ann_algorithm</code> values on the plain <code>EVoC</code>:</p>
+installed takes four more <code>ann_algorithm</code> values on the plain <code>EVoC</code>:</p>
 <table>
 <thead>
 <tr>
@@ -999,6 +1014,10 @@ installed takes three more <code>ann_algorithm</code> values on the plain <code>
 <tr>
 <td><code>nndescent_mlx</code></td>
 <td>NN-Descent on the Apple GPU, handing back the kNN graph directly.</td>
+</tr>
+<tr>
+<td><code>pipnn_mlx</code></td>
+<td>PiPNN graph built on the CPU, beam search on the Apple GPU.</td>
 </tr>
 </tbody>
 </table>
@@ -1021,7 +1040,7 @@ carry meaning in direction rather than magnitude. Euclidean is right for
 anything already scaled.</p>
 <h2 id="skipping-the-stage">Skipping the stage<a class="headerlink" href="#skipping-the-stage" title="Permanent link">&para;</a></h2>
 <p>Any graph you can produce as <code>(indices, distances)</code> is accepted, so you are not
-limited to these seven:</p>
+limited to these eight:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.neighbors</span><span class="w"> </span><span class="kn">import</span> <span class="n">NearestNeighbors</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">nn</span> <span class="o">=</span> <span class="n">NearestNeighbors</span><span class="p">(</span><span class="n">n_neighbors</span><span class="o">=</span><span class="mi">16</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
