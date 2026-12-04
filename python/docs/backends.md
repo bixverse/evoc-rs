@@ -14,7 +14,7 @@ expensive stage. `ann_algorithm` picks how.
 | `balltree` | Metric tree of nested hyperspheres. |
 | `pipnn` | Graph built from one GEMM per overlapping leaf plus pruning, then a beam self-query. |
 
-All eight come from [`ann-search-rs`](https://github.com/GregorLueg/ann-search-rs),
+All eight come from [`ann-search-rs`](https://github.com/bixverse/ann-search-rs),
 where they are documented properly and benchmarked. An `mlx` build on Apple
 Silicon adds four more, see [MLX on Apple Silicon](#mlx-on-apple-silicon).
 

@@ -1,4 +1,4 @@
-[![CI](https://github.com/GregorLueg/evoc-rs/actions/workflows/test.yml/badge.svg)](https://github.com/GregorLueg/evoc-rs/actions/workflows/test.yml)
+[![CI](https://github.com/bixverse/evoc-rs/actions/workflows/test.yml/badge.svg)](https://github.com/bixverse/evoc-rs/actions/workflows/test.yml)
 [![Crates.io](https://img.shields.io/crates/v/evoc-rs.svg)](https://crates.io/crates/evoc-rs)
 [![docs.rs](https://img.shields.io/docsrs/evoc-rs)](https://docs.rs/evoc-rs)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -205,3 +205,14 @@ Portions of this work are derived from the
 [EVoC](https://github.com/TutteInstitute/evoc) project by the Tutte Institute
 for Mathematics and Computing, licensed under the BSD 2-Clause Licence; see
 [LICENSE-THIRD-PARTY](LICENSE-THIRD-PARTY) for details.
+
+---
+
+<p align="center">
+  <a href="https://github.com/bixverse">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-dark.png">
+      <img alt="Part of bixverse" src="https://raw.githubusercontent.com/bixverse/.github/main/profile/assets/bixverse-light.png" width="240">
+    </picture>
+  </a>
+</p>

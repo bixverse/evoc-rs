@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   test:
-    uses: GregorLueg/personal-actions/.github/workflows/python-maturin-test.yml@v1
+    uses: bixverse/actions/.github/workflows/python-maturin-test.yml@v1
     with:
       package: evoc_rs
       # scikit-learn is test-only, for the `clone` compatibility check.

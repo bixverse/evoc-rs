@@ -18,9 +18,9 @@ classifiers = [
 ]
 
 [project.urls]
-Documentation = "https://gregorlueg.github.io/evoc-rs/"
-Repository = "https://github.com/GregorLueg/evoc-rs"
-Changelog = "https://github.com/GregorLueg/evoc-rs/blob/main/python/CHANGELOG.md"
+Documentation = "https://bixverse.github.io/evoc-rs/"
+Repository = "https://github.com/bixverse/evoc-rs"
+Changelog = "https://github.com/bixverse/evoc-rs/blob/main/python/CHANGELOG.md"
 
 [dependency-groups]
 dev = [
