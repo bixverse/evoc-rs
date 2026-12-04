@@ -12,10 +12,11 @@ expensive stage. `ann_algorithm` picks how.
 | `ivf` | Inverted file over k-means cells. |
 | `kmknn` | Exact, k-means pruned. |
 | `balltree` | Metric tree of nested hyperspheres. |
+| `pipnn` | Graph built from one GEMM per overlapping leaf plus pruning, then a beam self-query. |
 
-All seven come from [`ann-search-rs`](https://github.com/GregorLueg/ann-search-rs),
+All eight come from [`ann-search-rs`](https://github.com/GregorLueg/ann-search-rs),
 where they are documented properly and benchmarked. An `mlx` build on Apple
-Silicon adds three more, see [MLX on Apple Silicon](#mlx-on-apple-silicon).
+Silicon adds four more, see [MLX on Apple Silicon](#mlx-on-apple-silicon).
 
 Every backend bar `exhaustive` searches in float32 whatever you pass in, and the
 distances come back at your dtype. On float64 input that takes 8 to 41% off a
@@ -51,12 +52,16 @@ alongside the clustering parameters. Only the ones matching your
 | `ivf`, `ivf_mlx` | `n_list`, `n_probes`, `k_means` |
 | `kmknn` | `n_list`, `k_means` |
 | `nndescent_mlx` | `delta`, `nnd_n_trees` |
+| `pipnn`, `pipnn_mlx` | `pipnn_r`; `pipnn` also reads `ef_search` as its beam width |
 
 ### NN-Descent builds the graph, nothing else
 
 NN-Descent's whole job is to build a kNN graph, and a kNN graph is exactly what
 EVoC wants. So the `nndescent` backends build the graph with `n_neighbours` per
 point and hand it straight back. No index, no beam search, no query knobs.
+
+`pipnn_r` is the maximum out-degree of the PiPNN graph, 32 when `None`. The rest
+of the PiPNN build stays at the ann-search-rs defaults.
 
 `None` on any optional knob means the crate picks. `n_list` defaults to
 `sqrt(n)`, `n_probes` to `sqrt(n_list)` and `nnd_n_trees` to `5 + sqrt(n) / 20`,
@@ -66,13 +71,14 @@ capped at 64. `k_means` picks the k-means behind the centroids, `"emeans"`
 ## MLX on Apple Silicon
 
 Experimental. A wheel built with the `mlx` feature on a Mac with mlx-c
-installed takes three more `ann_algorithm` values on the plain `EVoC`:
+installed takes four more `ann_algorithm` values on the plain `EVoC`:
 
 | Backend | Notes |
 | --- | --- |
 | `exhaustive_mlx` | Exact, on the Apple GPU. |
 | `ivf_mlx` | Inverted file over k-means cells, on the Apple GPU. |
 | `nndescent_mlx` | NN-Descent on the Apple GPU, handing back the kNN graph directly. |
+| `pipnn_mlx` | PiPNN graph built on the CPU, beam search on the Apple GPU. |
 
 ```bash
 brew install mlx-c
@@ -102,7 +108,7 @@ anything already scaled.
 ## Skipping the stage
 
 Any graph you can produce as `(indices, distances)` is accepted, so you are not
-limited to these seven:
+limited to these eight:
 
 ```python
 from sklearn.neighbors import NearestNeighbors

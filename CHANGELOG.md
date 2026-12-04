@@ -3,6 +3,24 @@
 Changes to the `evoc-rs` crate. The Python package `evoc-rs` has its own
 changelog at [`python/CHANGELOG.md`](python/CHANGELOG.md).
 
+## 0.9.0
+
+**Breaking changes**
+
+- Take in `ann-search-rs` 0.14.0. `nndescent` and `nndescent_mlx` can give
+  different results at the same seed.
+- `NearestNeighbourParamsEvoc::new` takes `pipnn` last.
+  `NearestNeighbourParamsGpuEvoc::new` takes `pipnn` and `beam_width` last.
+
+**Features**
+
+- PiPNN as a kNN backend: `"pipnn"` (CPU), `"pipnn_mlx"` (`mlx`) and
+  `"pipnn_gpu"` (`gpu`). The graph is built on the CPU, the beam search runs
+  where the name says.
+- `pipnn: Option<PipnnParams>` on both parameter structs sets the build,
+  `PipnnParams` is in the prelude. `ef_search` is the CPU beam width,
+  `beam_width` the device one.
+
 ## 0.8.0
 
 **Breaking changes**

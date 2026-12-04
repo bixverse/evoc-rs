@@ -80,8 +80,8 @@ and what makes the hierarchy meaningful.
 
 `ann_algorithm` picks the backend for stage 1. `nndescent` is the default and
 the right first choice for a self-kNN graph. `exhaustive` is exact, and worth it
-below roughly 10k points. `hnsw`, `annoy`, `ivf`, `kmknn` and `balltree` are all
-there if you have a reason.
+below roughly 10k points. `hnsw`, `annoy`, `ivf`, `kmknn`, `balltree` and
+`pipnn` are all there if you have a reason.
 
 Bring your own graph instead, if you already have one:
 
@@ -116,7 +116,7 @@ brew install mlx-c
 cd python && maturin develop --release --features mlx
 ```
 
-That adds `exhaustive_mlx`, `ivf_mlx` and `nndescent_mlx` as `ann_algorithm`
+That adds `exhaustive_mlx`, `ivf_mlx`, `nndescent_mlx` and `pipnn_mlx` as `ann_algorithm`
 options on the plain `EVoC`. The kNN stage runs on the Apple GPU through MLX in
 float32, everything after it stays on the CPU.
 

@@ -45,9 +45,15 @@ before you commit to it.
 | `ivf_gpu` | Default. Inverted file over k-means cells. |
 | `exhaustive_gpu` | Exact. Where the GPU wins by the largest margin. |
 | `nndescent_gpu` | NN-Descent on device, handing back the kNN graph directly. |
+| `pipnn_gpu` | PiPNN graph built on the CPU, beam search on device. |
 
-Knobs are `n_list`, `n_probes` and `k_means` for `ivf_gpu`, and `build_k`, `max_iters`,
-`n_tree`, `delta`, `rho` and `refine_knn` for `nndescent_gpu`.
+Knobs are `n_list`, `n_probes` and `k_means` for `ivf_gpu`, `build_k`, `max_iters`,
+`n_tree`, `delta`, `rho` and `refine_knn` for `nndescent_gpu`, and `pipnn_r` and
+`beam_width` for `pipnn_gpu`.
+
+`beam_width` is the recall knob for `pipnn_gpu`. `None` picks it from
+`n_neighbours`, which can leave recall on the table on hard data; 64 is a
+reasonable first thing to try.
 
 `nndescent_gpu` builds the graph with `n_neighbours` per point and returns it,
 with no CAGRA pruning and no beam search on top. `build_k` is the working degree
