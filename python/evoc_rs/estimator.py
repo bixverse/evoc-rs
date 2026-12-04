@@ -58,16 +58,18 @@ class EVoC(BaseEstimator):
             count as redundant and the coarser one is dropped.
         max_layers: Cap on the layers returned.
         ann_algorithm: kNN backend. One of nndescent, hnsw, annoy, ivf, kmknn,
-            balltree, exhaustive. An `mlx` build on Apple Silicon also takes
-            exhaustive_mlx, ivf_mlx and nndescent_mlx, which run the kNN
-            stage on the Apple GPU; see `mlx_available()`. Every backend bar
-            exhaustive searches in float32 whatever the input dtype.
+            balltree, exhaustive, pipnn. An `mlx` build on Apple Silicon also
+            takes exhaustive_mlx, ivf_mlx, nndescent_mlx and pipnn_mlx, which
+            run the kNN search on the Apple GPU; see `mlx_available()`. Every
+            backend bar exhaustive searches in float32 whatever the input
+            dtype.
         metric: Distance metric, euclidean or cosine.
         n_tree: Annoy trees.
         search_budget: Annoy candidates per query. None uses the crate default.
         m: HNSW connections per layer.
         ef_construction: HNSW construction budget.
-        ef_search: HNSW search budget.
+        ef_search: HNSW search budget, and the beam width of the pipnn
+            self-query.
         delta: NN-Descent convergence threshold.
         nnd_n_trees: Trees seeding the NN-Descent graph, for nndescent and
             nndescent_mlx. None uses `5 + sqrt(n) / 20`, capped at 64.
@@ -76,6 +78,8 @@ class EVoC(BaseEstimator):
         n_probes: IVF cells probed per query. None uses sqrt(n_list).
         k_means: k-means training the centroids for ivf, ivf_mlx and kmknn,
             emeans or lloyd.
+        pipnn_r: Maximum out-degree of the PiPNN graph, for pipnn and
+            pipnn_mlx. None uses 32.
         seed: Random seed.
         verbose: 0 silent, 1 normal, 2 detailed.
 
@@ -134,6 +138,7 @@ class EVoC(BaseEstimator):
         n_list: int | None = None,
         n_probes: int | None = None,
         k_means: str = "emeans",
+        pipnn_r: int | None = None,
         seed: int = 42,
         verbose: int = 0,
     ) -> None:
@@ -161,6 +166,7 @@ class EVoC(BaseEstimator):
         self.n_list = n_list
         self.n_probes = n_probes
         self.k_means = k_means
+        self.pipnn_r = pipnn_r
         self.seed = seed
         self.verbose = verbose
 
@@ -211,6 +217,7 @@ class EVoC(BaseEstimator):
             n_list=self.n_list,
             n_probes=self.n_probes,
             k_means=self.k_means,
+            pipnn_r=self.pipnn_r,
             seed=self.seed,
             verbose=self.verbose,
         )
@@ -306,7 +313,9 @@ class EVoCGpu(EVoC):
     Args and attributes are those of `EVoC`, with these differences:
 
     Args:
-        ann_algorithm: One of exhaustive_gpu, ivf_gpu, nndescent_gpu.
+        ann_algorithm: One of exhaustive_gpu, ivf_gpu, nndescent_gpu,
+            pipnn_gpu. pipnn_gpu builds its graph on the CPU and runs the
+            beam search on the device.
         build_k: NN-Descent working degree, for nndescent_gpu. None uses
             `1.5 * n_neighbours`.
         max_iters: NN-Descent iterations. None uses the crate default.
@@ -314,6 +323,9 @@ class EVoCGpu(EVoC):
         rho: NN-Descent sampling rate. None auto-picks.
         refine_knn: 2-hop refinement sweeps after the descent. None runs none.
         k_means: k-means training the ivf_gpu centroids, emeans or lloyd.
+        pipnn_r: Maximum out-degree of the pipnn_gpu graph. None uses 32.
+        beam_width: Beam width of the pipnn_gpu device search, the recall
+            knob. None picks it from `n_neighbours`.
     """
 
     _BACKENDS: ClassVar[frozenset[str]] = GPU_BACKENDS
@@ -345,6 +357,8 @@ class EVoCGpu(EVoC):
         delta: float = 0.001,
         rho: float | None = None,
         refine_knn: int | None = None,
+        pipnn_r: int | None = None,
+        beam_width: int | None = None,
         seed: int = 42,
         verbose: int = 0,
     ) -> None:
@@ -370,6 +384,8 @@ class EVoCGpu(EVoC):
         self.delta = delta
         self.rho = rho
         self.refine_knn = refine_knn
+        self.pipnn_r = pipnn_r
+        self.beam_width = beam_width
         self.seed = seed
         self.verbose = verbose
 
@@ -416,6 +432,8 @@ class EVoCGpu(EVoC):
             delta=self.delta,
             rho=self.rho,
             refine_knn=self.refine_knn,
+            pipnn_r=self.pipnn_r,
+            beam_width=self.beam_width,
             seed=self.seed,
             verbose=self.verbose,
         )

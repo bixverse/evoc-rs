@@ -24,7 +24,9 @@ def test_recovers_planted_clusters(blobs):
     assert agreement(model.labels_, y) > 0.95
 
 
-@pytest.mark.parametrize("backend", ["exhaustive_gpu", "ivf_gpu", "nndescent_gpu"])
+@pytest.mark.parametrize(
+    "backend", ["exhaustive_gpu", "ivf_gpu", "nndescent_gpu", "pipnn_gpu"]
+)
 def test_every_gpu_backend_dispatches(blobs, backend):
     X, y = blobs
     model = evoc_rs.EVoCGpu(n_neighbours=15, ann_algorithm=backend, seed=42).fit(X)
@@ -57,3 +59,15 @@ def test_structurally_agrees_with_cpu(blobs):
     assert agreement(gpu.labels_, y) == pytest.approx(
         agreement(cpu.labels_, y), abs=0.05
     )
+
+
+def test_pipnn_gpu_knobs_reach_the_core(blobs):
+    X, y = blobs
+    model = evoc_rs.EVoCGpu(
+        n_neighbours=15, ann_algorithm="pipnn_gpu", pipnn_r=16, beam_width=64, seed=42
+    ).fit(X)
+
+    assert agreement(model.labels_, y) > 0.95
+    assert model.neighbour_graph_ is not None
+    _, knn_idx = model.neighbour_graph_
+    assert not (knn_idx == np.arange(X.shape[0])[:, None]).any()

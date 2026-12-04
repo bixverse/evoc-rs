@@ -15,7 +15,7 @@ use evoc_rs::{EvocParams, evoc};
 const ACC_FIXTURE: (usize, usize, usize, u64) = (600, 32, 4, 1);
 
 /// The MLX backends, as `ann_type` strings.
-const MLX_BACKENDS: [&str; 3] = ["exhaustive_mlx", "ivf_mlx", "nndescent_mlx"];
+const MLX_BACKENDS: [&str; 4] = ["exhaustive_mlx", "ivf_mlx", "nndescent_mlx", "pipnn_mlx"];
 
 /// Every MLX backend should recover the clusters end to end.
 #[test]

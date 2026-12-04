@@ -17,7 +17,7 @@ use pyo3::prelude::*;
 
 use crate::convert;
 use crate::error::EvocErr;
-use crate::params::EvocArgs;
+use crate::params::{pipnn_params, EvocArgs};
 use crate::pool;
 
 /// The device every GPU call here uses.
@@ -51,6 +51,10 @@ struct NnGpuArgs {
     rho: Option<f64>,
     /// NNDescent-GPU: 2-hop refinement sweeps.
     refine_knn: Option<usize>,
+    /// PiPNN-GPU: maximum out-degree, `None` for the ann-search-rs default.
+    pipnn_r: Option<usize>,
+    /// PiPNN-GPU: beam width of the device search, `None` to pick it from `k`.
+    beam_width: Option<usize>,
 }
 
 impl NnGpuArgs {
@@ -67,6 +71,8 @@ impl NnGpuArgs {
             delta: self.delta as f32,
             rho: self.rho.map(|v| v as f32),
             refine_knn: self.refine_knn,
+            pipnn: pipnn_params(self.pipnn_r),
+            beam_width: self.beam_width,
         }
     }
 }
@@ -77,7 +83,8 @@ impl NnGpuArgs {
 ///
 /// * `x` - `(n_samples, n_features)` C-contiguous float32 array.
 /// * `precomputed_knn` - `(indices, distances)` excluding self, or `None`.
-/// * `ann_type` - One of `"exhaustive_gpu"`, `"ivf_gpu"`, `"nndescent_gpu"`.
+/// * `ann_type` - One of `"exhaustive_gpu"`, `"ivf_gpu"`, `"nndescent_gpu"`,
+///   `"pipnn_gpu"`.
 ///
 /// ### Returns
 ///
@@ -109,6 +116,8 @@ impl NnGpuArgs {
     delta,
     rho,
     refine_knn,
+    pipnn_r,
+    beam_width,
     seed = 42,
     verbose = 0,
 ))]
@@ -139,6 +148,8 @@ pub(crate) fn run_evoc_gpu<'py>(
     delta: f64,
     rho: Option<f64>,
     refine_knn: Option<usize>,
+    pipnn_r: Option<usize>,
+    beam_width: Option<usize>,
     seed: usize,
     verbose: usize,
 ) -> PyResult<Bound<'py, PyAny>> {
@@ -170,6 +181,8 @@ pub(crate) fn run_evoc_gpu<'py>(
         delta,
         rho,
         refine_knn,
+        pipnn_r,
+        beam_width,
     };
 
     let (data, n, dim) = convert::flat(&a)?;

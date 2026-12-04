@@ -111,6 +111,8 @@ pub(crate) struct NnArgs {
     pub n_probes: Option<usize>,
     /// IVF / KmKNN: k-means algorithm, `"emeans"` or `"lloyd"`.
     pub k_means: String,
+    /// PiPNN: maximum out-degree, `None` for the ann-search-rs default.
+    pub pipnn_r: Option<usize>,
 }
 
 impl NnArgs {
@@ -133,6 +135,23 @@ impl NnArgs {
             n_list: self.n_list,
             n_probes: self.n_probes,
             k_means: self.k_means.clone(),
+            pipnn: pipnn_params(self.pipnn_r),
         }
     }
+}
+
+/// PiPNN build parameters with only the maximum degree set.
+///
+/// ### Params
+///
+/// * `r` - Maximum out-degree, or `None`.
+///
+/// ### Returns
+///
+/// `None` when `r` is `None`, so ann-search-rs keeps all its defaults.
+pub(crate) fn pipnn_params(r: Option<usize>) -> Option<PipnnParams> {
+    r.map(|r| PipnnParams {
+        r,
+        ..PipnnParams::default()
+    })
 }

@@ -709,7 +709,15 @@ fn integration_12_precisions_agree() {
 }
 
 /// Backends that search in `f32` whatever the input precision.
-const F32_BACKENDS: [&str; 6] = ["annoy", "balltree", "hnsw", "ivf", "kmknn", "nndescent"];
+const F32_BACKENDS: [&str; 7] = [
+    "annoy",
+    "balltree",
+    "hnsw",
+    "ivf",
+    "kmknn",
+    "nndescent",
+    "pipnn",
+];
 
 /// `f64` input and its `f32` narrowing must give the same neighbours, since both
 /// reach the backend as the same `f32` buffer. HNSW is left out because its
@@ -776,4 +784,88 @@ fn integration_14_self_removed_when_narrowing_makes_duplicates() {
             assert_eq!(row.len(), row_dist.len());
         }
     }
+}
+
+/// PiPNN should recover the planted clusters end to end, under both metrics.
+#[test]
+fn integration_15_pipnn_recovers_clusters() {
+    let (n, dim, nc, data_seed) = ACC_FIXTURE;
+    let (mat, gt) = generate_clustered_data::<f32>(n, dim, nc, data_seed);
+
+    for metric in ["euclidean", "cosine"] {
+        let nn_params = NearestNeighbourParamsEvoc::<f32> {
+            dist_metric: metric.to_string(),
+            ..NearestNeighbourParamsEvoc::default()
+        };
+        let result = evoc(
+            mat.as_ref(),
+            "pipnn".to_string(),
+            None,
+            &EvocParams::<f32>::default(),
+            &nn_params,
+            42,
+            0,
+        )
+        .unwrap();
+
+        let acc = cluster_accuracy(result.best_labels(), &gt);
+        println!("End-to-end accuracy (pipnn, {metric}): {acc:.3}");
+        assert!(acc > 0.95, "{metric}: accuracy {acc:.3} below threshold");
+    }
+}
+
+/// PiPNN against the exhaustive search: high recall, `k` neighbours per row,
+/// and distances on the same (true Euclidean) scale.
+#[test]
+fn integration_16_pipnn_recall_vs_exhaustive() {
+    let (n, dim, nc, data_seed) = ACC_FIXTURE;
+    let (mat, _) = generate_clustered_data::<f32>(n, dim, nc, data_seed);
+    let k = 15;
+    let nn_params = NearestNeighbourParamsEvoc::<f32>::default();
+
+    let (idx_ex, dist_ex) =
+        run_ann_search(mat.as_ref(), k, "exhaustive".to_string(), &nn_params, 42, 0).unwrap();
+    let (idx_pp, dist_pp) =
+        run_ann_search(mat.as_ref(), k, "pipnn".to_string(), &nn_params, 42, 0).unwrap();
+
+    for i in 0..n {
+        assert_eq!(idx_pp[i].len(), k, "row {i} has {}", idx_pp[i].len());
+        // PiPNN misses the true first neighbour on the odd row, so only rows
+        // that agree on it can be compared on distance.
+        if idx_pp[i][0] == idx_ex[i][0] {
+            let (a, b) = (dist_ex[i][0], dist_pp[i][0]);
+            assert!((a - b).abs() <= 1e-3 * a.max(1.0), "row {i}: {a} vs {b}");
+        }
+    }
+
+    let recall = knn_recall(&idx_pp, &idx_ex);
+    println!("PiPNN recall vs exhaustive: {recall:.4}");
+    // 0.96 on this fixture at the default `ef_search`.
+    assert!(recall > 0.93, "recall {recall:.4} too low");
+}
+
+/// The PiPNN build parameters reach ann-search-rs, which rejects a bad one.
+#[test]
+fn integration_17_pipnn_params_are_forwarded() {
+    let (n, dim, nc, data_seed) = ACC_FIXTURE;
+    let (mat, _) = generate_clustered_data::<f32>(n, dim, nc, data_seed);
+
+    let bad = NearestNeighbourParamsEvoc::<f32> {
+        pipnn: Some(PipnnParams {
+            r: 0,
+            ..PipnnParams::default()
+        }),
+        ..NearestNeighbourParamsEvoc::default()
+    };
+    assert!(run_ann_search(mat.as_ref(), 15, "pipnn".to_string(), &bad, 42, 0).is_err());
+
+    let narrow = NearestNeighbourParamsEvoc::<f32> {
+        pipnn: Some(PipnnParams {
+            r: 16,
+            ..PipnnParams::default()
+        }),
+        ..NearestNeighbourParamsEvoc::default()
+    };
+    let (idx, _) = run_ann_search(mat.as_ref(), 15, "pipnn".to_string(), &narrow, 42, 0).unwrap();
+    assert!(idx.iter().all(|row| row.len() == 15));
 }

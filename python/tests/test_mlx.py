@@ -22,7 +22,9 @@ def test_mlx_names_point_at_the_build_flag(blobs):
 
 
 @needs_mlx
-@pytest.mark.parametrize("backend", ["exhaustive_mlx", "ivf_mlx", "nndescent_mlx"])
+@pytest.mark.parametrize(
+    "backend", ["exhaustive_mlx", "ivf_mlx", "nndescent_mlx", "pipnn_mlx"]
+)
 def test_every_mlx_backend_recovers_clusters(blobs, backend):
     X, y = blobs
     model = evoc_rs.EVoC(n_neighbours=15, ann_algorithm=backend, seed=42).fit(X)

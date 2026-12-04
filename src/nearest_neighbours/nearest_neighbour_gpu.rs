@@ -4,18 +4,25 @@
 use ann_search_rs::prelude::*;
 use ann_search_rs::{
     build_exhaustive_index_gpu, build_ivf_index_gpu, build_knn_graph_nndescent_gpu,
-    query_exhaustive_index_gpu_self, query_ivf_index_gpu_self,
+    build_pipnn_index_gpu, query_exhaustive_index_gpu_self, query_ivf_index_gpu_self,
+    query_pipnn_index_gpu_self,
 };
 use cubecl::Device;
 use cubecl_utils_rs::CubeclFloat;
 use faer::MatRef;
 
+use crate::nearest_neighbours::nearest_neighbour_cpu::{cast_knn, cast_matrix_to_fp32};
 use crate::nearest_neighbours::{knn_graph_to_rows, parse_k_means, rescale_distances, strip_self};
 use crate::prelude::*;
 
 /////////////
 // Helpers //
 /////////////
+
+/// Beam iterations per unit of beam width for the PiPNN device search when
+/// `beam_width` is set. The ann-search-rs rule of thumb (2 to 3 times the
+/// width), at its upper end so a wider beam is never cut short. Not tuned.
+const BEAM_ITERS_PER_WIDTH: usize = 3;
 
 /// Which search algorithm to use for the GPU-accelerated approximate nearest
 /// neighbour search. Default is set to NNDescentGpu GPU.
@@ -28,6 +35,8 @@ pub enum AnnSearchGpu {
     IvfGpu,
     /// Exhaustive
     ExhaustiveGpu,
+    /// PiPNN: CPU build, beam search on the device
+    PipnnGpu,
 }
 
 /// Parameters for the nearest neighbour search
@@ -61,6 +70,12 @@ pub struct NearestNeighbourParamsGpuEvoc<T> {
     /// NNDescent-GPU: 2-hop refinement sweeps after the main loop. If `None`,
     /// no refinement runs.
     pub refine_knn: Option<usize>,
+    /// PiPNN-GPU: build parameters (the build runs on the CPU). `None` uses
+    /// the ann-search-rs defaults.
+    pub pipnn: Option<PipnnParams>,
+    /// PiPNN-GPU: beam width of the device search. `None` lets ann-search-rs
+    /// pick it from `k`.
+    pub beam_width: Option<usize>,
 }
 
 impl<T> NearestNeighbourParamsGpuEvoc<T> {
@@ -89,6 +104,12 @@ impl<T> NearestNeighbourParamsGpuEvoc<T> {
     /// * `delta` - Convergence threshold for NNDescent iterations.
     /// * `rho` - Sampling rate for NNDescent iterations.
     /// * `refine_knn` - 2-hop refinement sweeps after the main loop.
+    ///
+    /// **PiPNN-GPU**
+    ///
+    /// * `pipnn` - Build parameters. `None` for the ann-search-rs defaults.
+    /// * `beam_width` - Beam width of the device search. `None` picks it from
+    ///   `k`.
     #[allow(clippy::too_many_arguments)]
     pub fn new(
         dist_metric: String,
@@ -103,6 +124,9 @@ impl<T> NearestNeighbourParamsGpuEvoc<T> {
         delta: T,
         rho: Option<T>,
         refine_knn: Option<usize>,
+        // pipnn-gpu
+        pipnn: Option<PipnnParams>,
+        beam_width: Option<usize>,
     ) -> Self {
         Self {
             dist_metric,
@@ -115,6 +139,8 @@ impl<T> NearestNeighbourParamsGpuEvoc<T> {
             delta,
             rho,
             refine_knn,
+            pipnn,
+            beam_width,
         }
     }
 }
@@ -143,6 +169,9 @@ where
             delta: T::from(0.001).unwrap(),
             rho: None,
             refine_knn: None,
+            // pipnn-gpu
+            pipnn: None,
+            beam_width: None,
         }
     }
 }
@@ -152,7 +181,7 @@ where
 /// ### Params
 ///
 /// * `s` - String identifying the GPU ANN search. One of `"exhaustive_gpu"`,
-///   `"ivf_gpu"` or `"nndescent_gpu"`.
+///   `"ivf_gpu"`, `"nndescent_gpu"` or `"pipnn_gpu"`.
 ///
 /// ### Returns
 ///
@@ -162,6 +191,7 @@ pub fn parse_ann_search_gpu(s: &str) -> Option<AnnSearchGpu> {
         "exhaustive_gpu" | "exhaustive" => Some(AnnSearchGpu::ExhaustiveGpu),
         "ivf_gpu" | "ivf" => Some(AnnSearchGpu::IvfGpu),
         "nndescent_gpu" | "nndescent" => Some(AnnSearchGpu::NNDescentGpu),
+        "pipnn_gpu" | "pipnn" => Some(AnnSearchGpu::PipnnGpu),
         _ => None,
     }
 }
@@ -180,7 +210,7 @@ pub fn parse_ann_search_gpu(s: &str) -> Option<AnnSearchGpu> {
 /// * `data` - The data matrix with samples x features
 /// * `k` - Number of neighbours to return (excluding self)
 /// * `ann_type` - Which GPU search to use. One of `"exhaustive_gpu"`,
-///   `"ivf_gpu"` or `"nndescent_gpu"`.
+///   `"ivf_gpu"`, `"nndescent_gpu"` or `"pipnn_gpu"`.
 /// * `params_nn` - Parameters for the GPU nearest neighbour search.
 /// * `device` - The GPU device to use.
 /// * `seed` - Seed for reproducibility.
@@ -268,6 +298,34 @@ where
             )?;
 
             knn_graph_to_rows(graph)
+        }
+        AnnSearchGpu::PipnnGpu => {
+            // Searched in f32 like the CPU graph backends, which also keeps
+            // `ThreadLocalSearchState` off this function's bounds.
+            let index = build_pipnn_index_gpu::<f32>(
+                cast_matrix_to_fp32(data),
+                params_nn.pipnn.clone(),
+                dist_metric,
+                seed,
+                verbosity,
+                device,
+            )?;
+            let query_params = params_nn.beam_width.map(|w| {
+                CagraGpuSearchParams::new(Some(w), Some(BEAM_ITERS_PER_WIDTH * w), None, None, None)
+            });
+
+            let (idx, dist) = cast_knn::<T>(query_pipnn_index_gpu_self(
+                &index,
+                k + 1,
+                query_params,
+                true,
+                verbosity,
+            ))?;
+            strip_self(
+                idx,
+                dist.expect("self-query run with return_dist = true"),
+                k,
+            )
         }
     };
 
