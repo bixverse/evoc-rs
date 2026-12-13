@@ -3,6 +3,13 @@
 Changes to the `evoc-rs` crate. The Python package `evoc-rs` has its own
 changelog at [`python/CHANGELOG.md`](python/CHANGELOG.md).
 
+## 0.10.0
+
+**Breaking changes**
+
+- Take in `ann-search-rs` 0.15.0. `ivf`, `kmknn` and the IVF-family GPU/MLX
+  backends can give different results at the same seed.
+
 ## 0.9.0
 
 **Breaking changes**
