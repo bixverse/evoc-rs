@@ -3,6 +3,15 @@
 Changes to the `evoc-rs` Python package. The Rust crate it wraps, `evoc-rs`, has
 its own changelog at [`../CHANGELOG.md`](../CHANGELOG.md).
 
+## 0.7.0
+
+Requires `evoc-rs` 0.10.0.
+
+**Breaking changes**
+
+- The IVF-family and `kmknn` backends can give different results than 0.6.0 at
+  the same seed.
+
 ## 0.6.0
 
 Requires `evoc-rs` 0.9.0.
