@@ -31,10 +31,9 @@ dev = [
     "scikit-learn>=1.4",
 ]
 # mkdocstrings reads the installed package, so a docs build needs the compiled
-# extension present: `maturin develop --release` before `mkdocs build`.
+# extension present: `maturin develop --release` before `zensical build`.
 docs = [
-    "mkdocs>=1.6",
-    "mkdocs-material>=9.5",
+    "zensical==0.1.7; python_version >= '3.11'",
     "mkdocstrings[python]>=0.27",
 ]
 

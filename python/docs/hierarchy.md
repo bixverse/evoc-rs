@@ -6,9 +6,10 @@ before you take `labels_` at face value.
 ## What the layers are
 
 EVoC builds an MST over mutual reachability distances in the embedding, then
-condenses it repeatedly at increasing `min_cluster_size`. Each pass gives one
-labelling. Together they are `cluster_layers_`, sorted finest first: layer 0 has
-the most clusters, the last has the fewest.
+condenses it at `base_min_cluster_size` (the finest layer). More layers are read
+off where total persistence peaks over `min_cluster_size`. Together they are
+`cluster_layers_`, sorted finest first: layer 0 has the most clusters, the last
+has the fewest.
 
 ```python
 for layer, score in zip(model.cluster_layers_, model.persistence_scores_):
@@ -17,20 +18,21 @@ for layer, score in zip(model.cluster_layers_, model.persistence_scores_):
     print(f"{n:3d} clusters  persistence {score:.3f}  noise {noise:.1%}")
 ```
 
-Layers too similar to the one below are dropped before you see them: if the
-Jaccard similarity between two consecutive layers is above
-`min_similarity_threshold`, the coarser of the two carries no new information.
-`max_layers` caps what survives.
+Layers are picked in order of persistence, and one is skipped if the Jaccard
+similarity of its clusters to an already picked layer is above
+`min_similarity_threshold`. The finest layer is always kept and is not part of
+that comparison. `max_layers` caps the total.
 
 ## What persistence measures
 
-Persistence is how long a cluster survives as the density threshold sweeps. A
+Persistence is how long a cluster survives as `min_cluster_size` sweeps. A
 cluster that appears at one threshold and dissolves at the next is an artefact
 of where you happened to cut. One that holds across a wide band is structure.
 
 The score on each layer aggregates that over its clusters, so a high-scoring
 layer is one whose clusters would still be there had you cut somewhere else.
-That is why `labels_` defaults to `argmax(persistence_scores_)`.
+That is why `labels_` defaults to `argmax(persistence_scores_)`. The finest layer
+always scores 0.0, so `labels_` only picks it if no other layer scores higher.
 
 It is a heuristic, not an oracle. On data with real structure at two scales, two
 layers score similarly and picking between them is a question about your
@@ -57,10 +59,10 @@ whatever the hierarchy happened to produce.
 ## Noise
 
 `-1` is noise, the HDBSCAN convention. Points land there when they sit in a
-low-density region the condensed tree never assigned to a cluster. Noise
-fraction climbs with `base_min_cluster_size` and with `min_samples`, so a
-labelling that is 40% noise points at one of those being too high for the data,
-not at data with no structure.
+low-density region the condensed tree never assigned to a cluster.
+`base_min_cluster_size` and `min_samples` both move the noise fraction, though
+not always upwards, so if a labelling is 40% noise, try other values before
+concluding the data has no structure.
 
 `membership_strengths_` is `0.0` on noise points and in `[0, 1]` elsewhere. Use
 it to threshold soft assignments:
@@ -80,7 +82,7 @@ thing to move.
 many layers there are at all.
 
 `min_samples` controls the density estimate. Higher makes the mutual
-reachability distances more conservative and pushes more points into noise.
+reachability distances more conservative.
 
 `noise_level` tunes the repulsion in the embedding. Lower separates harder,
 which can manufacture structure that is not there; higher is conservative.

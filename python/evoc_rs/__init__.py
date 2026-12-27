@@ -13,8 +13,8 @@ a *hierarchy* of clusterings ranked by persistence, not one labelling.
     >>> model.cluster_layers_    # every layer, finest first
     >>> model.persistence_scores_
 
-Already know how many clusters you want? Pass `approx_n_clusters` and the
-finest layer is binary-searched for it, returning a single layer.
+Already know how many clusters you want? Pass `approx_n_clusters` and
+`min_cluster_size` is binary-searched for it, returning a single layer.
 
 This is a port of TutteInstitute's `evoc`. Where behaviour diverges, the Python
 original is the source of truth.

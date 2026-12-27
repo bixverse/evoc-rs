@@ -22,6 +22,9 @@ _NATIVE: tuple[np.dtype, ...] = (np.dtype(np.float32), np.dtype(np.float64))
 #: Metrics the kNN backends accept.
 METRICS: frozenset[str] = frozenset({"euclidean", "cosine"})
 
+#: Spellings of the k-means algorithm the core knows, compared in lower case.
+K_MEANS: frozenset[str] = frozenset({"emeans", "e-means", "lloyd"})
+
 #: Whether the MLX names below are accepted: the extension was built with the
 #: `mlx` feature and the core found mlx-c. Fixed at build time.
 _MLX: bool = _evoc_rs.mlx_available()

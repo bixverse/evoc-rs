@@ -53,6 +53,38 @@ def test_rejects_gpu_backend_on_cpu_estimator(blobs):
         evoc_rs.EVoC(ann_algorithm="ivf_gpu").fit(X)
 
 
+def test_rejects_unknown_k_means(blobs):
+    X, _ = blobs
+    with pytest.raises(ValueError, match="k_means must be one of"):
+        evoc_rs.EVoC(ann_algorithm="ivf", k_means="lloydd").fit(X)
+
+
+def test_k_means_is_case_insensitive(blobs):
+    X, _ = blobs
+    evoc_rs.EVoC(ann_algorithm="ivf", k_means="Lloyd").fit(X)
+
+
+@pytest.mark.skipif(
+    not hasattr(evoc_rs, "EVoCGpu") or evoc_rs.gpu_available(),
+    reason="needs a GPU build on a machine with no adapter",
+)
+def test_gpu_without_adapter_raises(blobs):
+    X, _ = blobs
+    with pytest.raises(RuntimeError, match="no GPU adapter"):
+        evoc_rs.EVoCGpu().fit(X)
+
+
+@pytest.mark.skipif(
+    not hasattr(evoc_rs, "EVoCGpu") or evoc_rs.gpu_available(),
+    reason="needs a GPU build on a machine with no adapter",
+)
+def test_gpu_with_precomputed_knn_needs_no_adapter(blobs):
+    X, _ = blobs
+    distances, indices = evoc_rs.EVoC().fit(X).neighbour_graph_
+    model = evoc_rs.EVoCGpu().fit(X, precomputed_knn=(indices, distances))
+    assert model.labels_.shape == (X.shape[0],)
+
+
 def test_integer_input_is_promoted_not_narrowed(blobs):
     X, _ = blobs
     model = evoc_rs.EVoC(n_neighbours=15, seed=42).fit(X.astype(np.int32))

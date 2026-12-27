@@ -16,8 +16,9 @@ under [Estimators](estimator.md).
 ## Parameter introspection
 
 `get_params` and `set_params` are reimplemented rather than inherited from
-scikit-learn, so `clone`, `GridSearchCV` and `Pipeline` all work by duck-typing
-without scikit-learn being an install requirement.
+scikit-learn, so `clone` and `Pipeline` work by duck-typing without scikit-learn
+being an install requirement. `GridSearchCV` does not work on recent
+scikit-learn, which wants more than these two methods.
 
 ::: evoc_rs._base
     options:

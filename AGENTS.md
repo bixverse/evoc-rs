@@ -17,7 +17,7 @@ oriented clustering), plus a PyO3 wrapper:
   `evoc_rs._evoc_rs`) and the thin `evoc_rs` Python package over it
   (`python/evoc_rs/`: `EVoC`, `EVoCGpu`, validation). Its own cargo workspace
   root and its own version and CHANGELOG. Docs site in `python/docs/`
-  (mkdocs).
+  (Zensical).
 - Upstream: `ann-search-rs` owns every kNN backend. Backend bugs get fixed
   there, not patched over here.
 

@@ -2,8 +2,7 @@
 
 `get_params` and `set_params` introspect the subclass `__init__`, which is all
 `sklearn.base.BaseEstimator` does. Doing it here keeps scikit-learn out of the
-install requirements while `clone`, `GridSearchCV` and `Pipeline` still work by
-duck-typing.
+install requirements while `clone` and `Pipeline` still work by duck-typing.
 """
 
 from __future__ import annotations

@@ -41,8 +41,8 @@ model.persistence_scores_  # (n_layers,), higher is more stable
 
 Parameters go in the constructor, data goes into `fit`, results come off the
 fitted estimator. `get_params`, `set_params`, `fit` and `fit_predict` are all
-there, so it drops into scikit-learn pipelines and `GridSearchCV` without
-scikit-learn being an install requirement.
+there, so it drops into scikit-learn pipelines without scikit-learn being an install
+requirement.
 
 ## The hierarchy is the point
 
@@ -55,8 +55,8 @@ for layer, score in zip(model.cluster_layers_, model.persistence_scores_):
     print(f"{layer.max() + 1:3d} clusters, persistence {score:.3f}")
 ```
 
-Already know how many clusters you want? Pass `approx_n_clusters` and the finest
-layer is binary-searched for it, returning a single layer.
+Already know how many clusters you want? Pass `approx_n_clusters` and
+`min_cluster_size` is binary-searched for it, returning a single layer.
 
 ```python
 model = evoc_rs.EVoC(approx_n_clusters=8).fit(X)

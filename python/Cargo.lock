@@ -1875,7 +1875,7 @@ dependencies = [
 
 [[package]]
 name = "evoc-rs-py"
-version = "0.7.0"
+version = "0.7.1"
 dependencies = [
  "cubecl",
  "evoc-rs",

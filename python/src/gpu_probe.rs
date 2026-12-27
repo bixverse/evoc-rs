@@ -51,14 +51,19 @@ pub(crate) fn mlx_available() -> bool {
 /// `true` if a client came back, `false` if the attempt panicked.
 #[cfg(feature = "gpu")]
 fn probe() -> bool {
-    let hook = std::panic::take_hook();
-    std::panic::set_hook(Box::new(|_| {}));
-    let ok = std::panic::catch_unwind(|| {
-        let _ = crate::evoc_gpu::default_device().client();
+    // Once per process: the hook swap is global, so two probes at once can
+    // leave the silent hook installed for good.
+    static OK: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *OK.get_or_init(|| {
+        let hook = std::panic::take_hook();
+        std::panic::set_hook(Box::new(|_| {}));
+        let ok = std::panic::catch_unwind(|| {
+            let _ = crate::evoc_gpu::default_device().client();
+        })
+        .is_ok();
+        std::panic::set_hook(hook);
+        ok
     })
-    .is_ok();
-    std::panic::set_hook(hook);
-    ok
 }
 
 /// Stub for builds without the `gpu` feature.

@@ -21,7 +21,8 @@ evoc_rs.gpu_available()
 Two questions, one answer: was this wheel built with GPU support, and is there
 an adapter here. The published wheel is built with it, so a `False` on a normal
 machine means no adapter. Backend is wgpu, so Metal, Vulkan and DX12 all work
-and there is no CUDA runtime to install.
+and there is no CUDA runtime to install. With no adapter,
+`EVoCGpu().fit` raises a `RuntimeError` unless you pass `precomputed_knn`.
 
 `EVoCGpu` is only exported when the extension carries it, so
 `hasattr(evoc_rs, "EVoCGpu")` is the import-time version of the same question.
@@ -81,4 +82,5 @@ backends, which ride on the plain `EVoC` rather than `EVoCGpu`. See
 
 Building from source with `--no-default-features` gives a wheel without any of
 this. `gpu_available()` returns `False`, `EVoCGpu` is not exported, and
-constructing one anyway raises an `ImportError` naming the flag.
+calling `fit` on `evoc_rs.estimator.EVoCGpu` anyway raises an `ImportError`
+naming the flag.

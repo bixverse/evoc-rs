@@ -17,6 +17,7 @@ from ._base import BaseEstimator
 from ._validate import (
     CPU_BACKENDS,
     GPU_BACKENDS,
+    K_MEANS,
     METRICS,
     check_choice,
     check_matrix,
@@ -36,7 +37,7 @@ class EVoC(BaseEstimator):
     The hierarchy is the point. `cluster_layers_` holds one labelling per
     granularity, finest first, and `labels_` picks the layer with the highest
     persistence score. Set `approx_n_clusters` instead if you know how many
-    clusters you want, and the finest layer is binary-searched for it.
+    clusters you want, and `min_cluster_size` is binary-searched for it.
 
     Args:
         n_neighbours: Neighbours per point in the kNN graph.
@@ -51,11 +52,12 @@ class EVoC(BaseEstimator):
         min_samples: Points used for the core distance in the MST density
             estimate.
         base_min_cluster_size: Minimum cluster size at the finest layer.
-        approx_n_clusters: Binary-search `base_min_cluster_size` for roughly
+        approx_n_clusters: Binary-search `min_cluster_size` for roughly
             this many clusters and return a single layer. None returns the full
             hierarchy.
         min_similarity_threshold: Jaccard similarity above which two layers
-            count as redundant and the coarser one is dropped.
+            count as redundant and the less persistent one is dropped.
+            The finest layer is exempt from this comparison.
         max_layers: Cap on the layers returned.
         ann_algorithm: kNN backend. One of nndescent, hnsw, annoy, ivf, kmknn,
             balltree, exhaustive, pipnn. An `mlx` build on Apple Silicon also
@@ -247,6 +249,7 @@ class EVoC(BaseEstimator):
         """
         check_choice(self.ann_algorithm, self._BACKENDS, "ann_algorithm")
         check_choice(self.metric, METRICS, "metric")
+        check_choice(self.k_means.lower(), K_MEANS, "k_means")
 
         X = check_matrix(X, force_dtype=self._FORCE_DTYPE)
         check_n_neighbours(self.n_neighbours, X.shape[0])
@@ -404,12 +407,16 @@ class EVoCGpu(EVoC):
 
         Raises:
             ImportError: If this build has no GPU support.
+            RuntimeError: If no GPU adapter is found and `knn` is None.
         """
         if not hasattr(_core, "run_evoc_gpu"):
             raise ImportError(
                 "this build has no GPU support; it was compiled with "
                 "--no-default-features"
             )
+        # Without this the core panics, and `except Exception` misses a panic.
+        if knn is None and not _core.gpu_available():
+            raise RuntimeError("no GPU adapter found; use EVoC, which runs on the CPU")
         return _core.run_evoc_gpu(
             X,
             precomputed_knn=knn,

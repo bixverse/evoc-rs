@@ -3,6 +3,26 @@
 Changes to the `evoc-rs` Python package. The Rust crate it wraps, `evoc-rs`, has
 its own changelog at [`../CHANGELOG.md`](../CHANGELOG.md).
 
+## 0.7.1
+
+Requires `evoc-rs` 0.10.0.
+
+**Fixes**
+
+- `EVoCGpu().fit` with no GPU adapter raises `RuntimeError` instead of
+  panicking. With `precomputed_knn` it runs without one.
+- An unknown `k_means` raises `ValueError`. It used to print a warning and use
+  e-means.
+- `gpu_available()` probes once per process, so calls from several threads can
+  no longer leave Rust panic messages switched off.
+
+**Documentation**
+
+- The docs are built with Zensical, and the home page shows the pipeline step by
+  step.
+- Corrected several statements about layer filtering, `approx_n_clusters`,
+  noise and scikit-learn support.
+
 ## 0.7.0
 
 Requires `evoc-rs` 0.10.0.

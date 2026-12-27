@@ -31,15 +31,16 @@ Distances come first in `neighbour_graph_`, matching scikit-learn and FAISS.
 
 ## Fixing the cluster count
 
-Pass `approx_n_clusters` and the finest layer is binary-searched for it. You get
-one layer back rather than the hierarchy.
+Pass `approx_n_clusters` and EVoC binary-searches `min_cluster_size` for it
+(`base_min_cluster_size` is ignored). You get one layer back rather than the
+hierarchy.
 
 ```python
 model = evoc_rs.EVoC(approx_n_clusters=8).fit(X)
 model.n_clusters_
 ```
 
-It is approximate on purpose: the search moves `base_min_cluster_size` until the
+It is approximate on purpose: the search moves `min_cluster_size` until the
 extracted count lands near the target, and some data has no setting that hits it
 exactly.
 
@@ -79,8 +80,9 @@ Not a global rayon pool, so calling it twice in a notebook is fine.
 
 ## Reproducibility
 
-Same `seed` and same `ann_algorithm` gives the same labels. The approximate
-backends are seeded too, so the only thing that moves between runs is nothing.
+Same `seed` and same `ann_algorithm` gives the same labels, with one exception:
+`hnsw` can differ slightly between runs. The other approximate backends are
+seeded too.
 
 ```python
 a = evoc_rs.EVoC(seed=7).fit_predict(X)
